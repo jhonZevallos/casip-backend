@@ -1,0 +1,467 @@
+{
+  "info": {
+    "_postman_id": "8dd66eef-710e-4cb0-aa8c-77e7127ddc56",
+    "name": "CASIP-BACKEND",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "15383284"
+  },
+  "item": [
+    {
+      "name": "V2",
+      "item": [
+        {
+          "name": "TOKEN - SUPERVISOR",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"correo\": \"supervisor@casip.com.pe\",\r\n  \"password\": \"Supervisor123*\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://mqy73ash90.execute-api.us-east-1.amazonaws.com/auth/login",
+              "protocol": "https",
+              "host": [
+                "mqy73ash90",
+                "execute-api",
+                "us-east-1",
+                "amazonaws",
+                "com"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TOKEN - TECNICO",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"correo\": \"carlos.rojas@casip.com.pe\",\r\n  \"password\": \"Tecnico123*\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://mqy73ash90.execute-api.us-east-1.amazonaws.com/auth/login",
+              "protocol": "https",
+              "host": [
+                "mqy73ash90",
+                "execute-api",
+                "us-east-1",
+                "amazonaws",
+                "com"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "CREAR ORDEN",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_1ei1}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"titulo\": \"Mantenimiento preventivo Chiller\",\r\n  \"descripcion\": \"Limpieza de serpentines y medición de presiones R410A\",\r\n  \"fechaProgramada\": \"2026-12-03\",\r\n  \"prioridad\": \"ALTA\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://mqy73ash90.execute-api.us-east-1.amazonaws.com/ordenes",
+              "protocol": "https",
+              "host": [
+                "mqy73ash90",
+                "execute-api",
+                "us-east-1",
+                "amazonaws",
+                "com"
+              ],
+              "path": [
+                "ordenes"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "ASIGNAR ORDEN",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_1ei1}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"tecnicoId\": \"TEC-001\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://mqy73ash90.execute-api.us-east-1.amazonaws.com/ordenes/OT-9846E1/asignacion",
+              "protocol": "https",
+              "host": [
+                "mqy73ash90",
+                "execute-api",
+                "us-east-1",
+                "amazonaws",
+                "com"
+              ],
+              "path": [
+                "ordenes",
+                "OT-9846E1",
+                "asignacion"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "ACTUALIZAR ESTADO ORDEN",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_00o9}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"estado\": \"EN_PROCESO\",\r\n  \"observacion\": \"Técnico en sitio iniciando atención\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://mqy73ash90.execute-api.us-east-1.amazonaws.com/ordenes/OT-9846E1/estado",
+              "protocol": "https",
+              "host": [
+                "mqy73ash90",
+                "execute-api",
+                "us-east-1",
+                "amazonaws",
+                "com"
+              ],
+              "path": [
+                "ordenes",
+                "OT-9846E1",
+                "estado"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "LISTAR ORDEN",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_00o9}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://mqy73ash90.execute-api.us-east-1.amazonaws.com/ordenes?fecha=2026-12-03",
+              "protocol": "https",
+              "host": [
+                "mqy73ash90",
+                "execute-api",
+                "us-east-1",
+                "amazonaws",
+                "com"
+              ],
+              "path": [
+                "ordenes"
+              ],
+              "query": [
+                {
+                  "key": "fecha",
+                  "value": "2026-12-03"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "HISTORIAL X ORDEN",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_00o9}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://mqy73ash90.execute-api.us-east-1.amazonaws.com/ordenes/OT-9846E1",
+              "protocol": "https",
+              "host": [
+                "mqy73ash90",
+                "execute-api",
+                "us-east-1",
+                "amazonaws",
+                "com"
+              ],
+              "path": [
+                "ordenes",
+                "OT-9846E1"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "V1",
+      "item": [
+        {
+          "name": "Listar Ordenes - local",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/ordenes",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "ordenes"
+              ],
+              "query": [
+                {
+                  "key": "fecha",
+                  "value": "2025-11-10",
+                  "disabled": true
+                },
+                {
+                  "key": "idTecnico",
+                  "value": "12223",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "token",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"email\": \"supervisor.pablo@casip.pe\",\r\n  \"password\": \"123456\",\r\n  \"returnSecureToken\": true\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key={{google_api_key_06j9}}",
+              "protocol": "https",
+              "host": [
+                "identitytoolkit",
+                "googleapis",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "accounts:signInWithPassword"
+              ],
+              "query": [
+                {
+                  "key": "key",
+                  "value": "{{google_api_key_06j9}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Listar Orden x ID - local",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_0j8v}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"cliente\": \"SENATI\",\r\n  \"direccion\": \"Av. Alfredo Mendiola 3520\",\r\n  \"latitud\": -11.9961,\r\n  \"longitud\": -77.0558,\r\n  \"estado\": \"PENDIENTE\",\r\n  \"fechaProgramada\": \"2026-11-10T10:00:00\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/ordenes/22e4caac-426a-433c-a117-abc7b3a6b17d",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "ordenes",
+                "22e4caac-426a-433c-a117-abc7b3a6b17d"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar Orden - local",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"estado\": \"PRUEBA UPDATE\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/ordenes/22e4caac-426a-433c-a117-abc7b3a6b17d",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "ordenes",
+                "22e4caac-426a-433c-a117-abc7b3a6b17d"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Registrar Orden - local",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n        \"cliente\": \"SENATI\",\r\n        \"direccion\": \"Av. Alfredo Mendiola 3520\",\r\n        \"latitud\": -11.9961,\r\n        \"longitud\": -77.0558,\r\n        \"estado\": \"PRUEBA UPDATE\",\r\n        \"idTecnico\": null,\r\n        \"fechaProgramada\": \"2026-11-10T10:00:00\"\r\n    }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/ordenes",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "ordenes"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "json_web_token_0j8v",
+      "secret": true
+    },
+    {
+      "key": "google_api_key_06j9",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_1ei1",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_00o9",
+      "secret": true
+    }
+  ]
+}
