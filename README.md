@@ -1,81 +1,92 @@
-CASIP Backend - Gestión de Técnicos de Campo
+# CASIP Backend — Gestión de Técnicos de Campo (AWS Serverless)
 
-Backend de servicios REST para la aplicación móvil de CASIP Corporación S.A. Este componente expone la lógica de negocio y gestiona la persistencia de datos para los perfiles de Técnico de Campo y Supervisor, cumpliendo con los objetivos de la entrega TB1.
+Backend serverless desarrollado en **AWS** para la aplicación móvil Android de gestión de órdenes de trabajo de técnicos de campo de **CASIP Corporación S.A.** (Curso: Plataformas Móviles y Análisis Cloud — 1FIS0276).
 
-🚀 Tecnologías Principales
+---
 
-Framework: Spring Boot 3.3.x
+## Arquitectura final (D-03)
 
-Lenguaje: Java 21
+```text
+Android (Kotlin / Retrofit)
+        │ HTTPS / REST (JWT Bearer)
+        ▼
+AWS API Gateway (HTTP API v2.0 - apiCasip)
+        │
+        ▼
+AWS Lambda (Python - funCasip) ──► AWS CloudWatch Logs
+        │
+        ├──► DynamoDB: CASIP_Usuarios (GSI: correo-index)
+        ├──► DynamoDB: CASIP_Ordenes (GSIs: tecnicoId-fechaProgramada, estado-fechaCreacion)
+        └──► DynamoDB: CASIP_HistorialEstado
+```
 
-Gestor de dependencias: Maven
+> **Nota de migración:** La arquitectura inicial basada en Spring Boot y Firebase Firestore fue retirada como backend final; sus reglas de negocio fueron auditadas y migradas a la arquitectura nativa de AWS (`API Gateway + Lambda + DynamoDB`).
 
-Base de Datos NoSQL: Firebase Cloud Firestore (Admin SDK)
+---
 
-Arquitectura Cloud (Proyectada): AWS API Gateway + AWS Lambda
+## Decisiones técnicas implementadas
 
-📋 Requisitos Previos
+- **D-03 (Arquitectura única):** Backend 100% serverless en AWS (`us-east-1`), eliminando arquitecturas híbridas.
+- **D-04 (Runtime de Lambda):** **Python** (`boto3` + biblioteca estándar), sin dependencias externas ni Layers para minimizar el arranque en frío.
+- **D-05 (Autenticación y autorización):** Tokens **JWT (`HS256`)** emitidos por `POST /auth/login`, contraseñas almacenadas con **PBKDF2-HMAC-SHA256** (100,000 iteraciones + salt aleatorio) y control de acceso por rol (`supervisor` / `tecnico`) en cada endpoint.
 
-Para levantar este proyecto en un entorno local, necesitas tener instalado:
+---
 
-Java 21 JDK o superior.
+## Alcance funcional implementado (Flujo L1)
 
-Maven 3.8.x o superior (se incluye el Maven Wrapper mvnw en el proyecto).
+| HU | Nombre | Endpoint |
+| :--- | :--- | :--- |
+| **HU01** | Iniciar sesión | `POST /auth/login` |
+| **HU02** | Ver órdenes del día (Técnico) | `GET /ordenes?fecha=yyyy-MM-dd` |
+| **HU03** | Ver detalle de orden e historial | `GET /ordenes/{ordenId}` |
+| **HU06** | Actualizar estado con trazabilidad | `PATCH /ordenes/{ordenId}/estado` |
+| **HU09** | Crear orden de trabajo (Supervisor) | `POST /ordenes` |
+| **HU10** | Asignar orden a técnico (Supervisor) | `PATCH /ordenes/{ordenId}/asignacion` |
+| **HU12** | Consultar y filtrar órdenes (Supervisor) | `GET /ordenes?estado=...&tecnicoId=...` |
 
-Git.
+---
 
-⚙️ Configuración del Entorno (Firebase)
+## Estructura del repositorio
 
-El sistema utiliza Firestore como base de datos principal para el registro de órdenes, usuarios y evidencias. Para que la conexión funcione, debes configurar las credenciales de servicio de Firebase:
+```text
+casip-backend/
+├── lambda/
+│   └── lambda_function.py      # Handler unificado de AWS Lambda (funCasip)
+├── api/
+│   └── rutas_y_contrato.md     # Especificación REST, payloads y códigos HTTP
+├── database/
+│   └── modelo_dynamodb.md      # Modelo físico, claves, GSI y patrones PA01–PA07
+├── postman/                    # Colección y environment (sin secretos)
+├── deployment/
+│   └── instrucciones.md        # Guía paso a paso de despliegue en AWS
+├── .gitignore
+└── README.md
+```
 
-Solicita al administrador del proyecto (E3) el archivo de credenciales serviceAccountKey.json.
+---
 
-IMPORTANTE: Nunca subas este archivo al repositorio. Ya se encuentra excluido en el .gitignore.
+## Variables de entorno (AWS Lambda)
 
-Coloca el archivo serviceAccountKey.json en el directorio src/main/resources/.
+| Variable | Requerida | Descripción |
+| :--- | :--- | :--- |
+| `JWT_SECRET` | Sí | Clave secreta para firmar y verificar tokens JWT (configurada solo en AWS) |
+| `USUARIOS_TABLE` | No | Nombre de tabla de usuarios (default: `CASIP_Usuarios`) |
+| `ORDENES_TABLE` | No | Nombre de tabla de órdenes (default: `CASIP_Ordenes`) |
+| `HISTORIAL_TABLE` | No | Nombre de tabla de historial (default: `CASIP_HistorialEstado`) |
+| `JWT_EXP_SECONDS` | No | Expiración del token en segundos (default: `28800` / 8 horas) |
 
-El sistema lo leerá automáticamente al arrancar mediante la clase de configuración de Firebase.
+---
 
-💻 Instalación y Ejecución Local
+## Seguridad y buenas prácticas
 
-1. Clonar el repositorio:
-git clone https://github.com/jhonZevallos/casip-backend.git
-cd casip-backend
+- Sin credenciales, claves AWS, archivos `.env` ni `serviceAccountKey.json` versionados en el repositorio.
+- Contraseñas hasheadas con salt en DynamoDB; respuestas de error sin trazas internas.
+- Comunicación sobre HTTPS y permisos gestionados mediante rol IAM.
 
-2. Limpiar e instalar dependencias:
-./mvnw clean install
-(Nota para Windows: ejecuta .\mvnw clean install)
+---
 
-3. Ejecutar la aplicación:
-./mvnw spring-boot:run
+## Documentación complementaria
 
-El servidor backend iniciará localmente en http://localhost:8080.
-
-📁 Estructura del Proyecto
-
-El código fuente sigue una arquitectura en capas orientada a microservicios para facilitar su futura migración a funciones Serverless:
-
-src/main/java/pe/edu/upc/casip/
-├── config/       # Inicialización y configuración de Firebase Admin SDK
-├── controllers/  # Controladores REST que exponen los endpoints a la app móvil (L1)
-├── models/       # Entidades NoSQL (Usuario, Orden, Evidencia)
-├── repositories/ # Clases DAO para el acceso y consultas en Firestore
-└── services/     # Reglas de negocio, asignación de órdenes y actualizaciones
-
-📡 Endpoints Principales (Alcance TB1 - Funcionalidades L1)
-
-POST /api/auth/login - Autenticación de Técnico / Supervisor (HU01).
-
-GET /api/ordenes - Consulta de órdenes del día para técnicos y supervisores (HU02, HU12).
-
-GET /api/ordenes/{id} - Consulta del detalle específico de una orden (HU03).
-
-POST /api/ordenes - Creación de nuevas órdenes por parte del supervisor (HU09).
-
-PUT /api/ordenes/{id} - Asignación de técnico (HU10) y actualización de estados (HU06).
-
-👥 Equipo de Desarrollo (Frentes F06 / F08)
-
-E3 - Backend / Cloud Developer: Arquitectura, modelo de datos, servicios REST e integración.
-
-E2 - Mobile Developer: Integración de endpoints con la aplicación Android.
+- **Contrato REST:** [`api/rutas_y_contrato.md`](api/rutas_y_contrato.md)
+- **Modelo DynamoDB:** [`database/modelo_dynamodb.md`](database/modelo_dynamodb.md)
+- **Guía de despliegue:** [`deployment/instrucciones.md`](deployment/instrucciones.md)
